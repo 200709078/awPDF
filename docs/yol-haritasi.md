@@ -329,7 +329,7 @@ olarak yeniden yazılır; yazılar, yazı tipleri, içindekiler ve formlar oldu�
 
 **Yapıldı (2026-11-07), sürüm bekliyor.** Araç çubuğundaki ☰ düğmesi menü açıkken ✕'e dönüşsün; menü kapanınca (✕'e
 dokunmak, dışarıya dokunmak, Esc, geri düğmesi, bir madde seçmek) yeniden ☰ olsun. Düğmenin adı da
-"Menüyü aç" / "Menüyü kapat" olarak değişsin.
+"Menüyü Aç" / "Menüyü Kapat" olarak değişsin.
 
 ## Giriş ekranında yalnız logo (2026-11-08, kullanıcı isteği)
 
@@ -447,8 +447,8 @@ için." awCELL'de araç çubuğu 39 düğmeden 13 düğmeye indirilirken kararla
 **Ortak kurallar** (beş projenin yol haritasında aynı; birinde değişirse ötekiler de güncellenir; ayrıntılı not ve
 gerekçeler `awCELL/docs/yol-haritasi.md`'de):
 
-1. **Taşma menüsü ☰ / ✕:** Sığmayan düğmeler sondan başlayarak ☰ menüsüne geçer; açıkken düğme ✕ olur ("Menüyü aç" /
-   "Menüyü kapat"). "⋯" ve kaydırma okları kullanılmaz; pencere boyutu değişince yeniden hesaplanır. Örnek: awPDF
+1. **Taşma menüsü ☰ / ✕:** Sığmayan düğmeler sondan başlayarak ☰ menüsüne geçer; açıkken düğme ✕ olur ("Menüyü Aç" /
+   "Menüyü Kapat"). "⋯" ve kaydırma okları kullanılmaz; pencere boyutu değişince yeniden hesaplanır. Örnek: awPDF
    `src/ui/toolbar.ts` (`mountOverflowMenu`).
 2. **Kapanma:** ✕, dışarıya dokunma, Esc, Android geri düğmesi, menüden bir iş seçme (art arda seçim yapılan gruplar
    hariç).
@@ -569,3 +569,9 @@ v0.0.12 (apk, deb, AppImage, exe; AAB imzası 84:F7:8D:F0… denetlendi), madema
 kalmıştı). Play: AAB ve sürüm notu `~/Belgeler/Play/awPDF/0.0.12/`; Claude telefondaki Chrome'dan üretime yükledi (%100, hedeflenen
 bütün ülkeler, yalnız her zamanki mapping uyarısı) ve incelemeye gönderdi; aynı gün onaylanıp yayına çıktı (178 ülke). Mağaza görselleri yeni araç çubuğuyla yeniden üretildi (`npx playwright test -c scripts/play`) ve Play'de telefon, 7" ve 10" tablet ekran görüntüleri ile öne çıkan görsel değiştirildi (sıralar korundu), incelemeye gönderildi. DEB paketi kullanıcının isteğiyle
 `~/Masaüstü/DEBLER/awPDF_0.0.12_amd64.deb` (öteki uygulamalarınki değişikliklerden sonra eklenecek).
+
+**Eşitleme (2026-12-13, kullanıcı isteği; sonraki sürümlerde yayınlanır):** Beş uygulamada (awCELL, drAW2D, drAW3D, awDOC,
+awPDF) ☰ düğmesinin adı aynı: kapalıyken **"Menüyü Aç"**, açıkken **"Menüyü Kapat"** (ipucu ve ekran okuyucu; önce awCELL
+"Menüyü aç/kapat", drAW2D, drAW3D ve awPDF "Diğer Araçlar" diyordu). Araç çubuğu ve menü düğmelerinin üstüne gelince
+grileşmesi yalnız fareyle olur (`@media (hover: hover)`): dokunmatikte dokunulan düğme gri kalıyordu. drAW'da ☰ hâlâ
+"Diğer Araçlar" (kullanıcı drAW'ı bu eşitlemenin dışında tuttu).

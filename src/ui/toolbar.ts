@@ -4,7 +4,7 @@ export function shortcutOf(event: KeyboardEvent): string {
   return `${event.ctrlKey || event.metaKey ? 'ctrl+' : ''}${event.key.toLowerCase()}`
 }
 
-const MENU_LABEL = 'Diğer Araçlar'
+const MENU_LABEL = 'Menüyü Aç'
 const MENU_ICON = '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'
 /** While the menu is open its button shows a cross, which closes it (the user's wish, 2026-11-06). */
 const CLOSE_LABEL = 'Menüyü Kapat'

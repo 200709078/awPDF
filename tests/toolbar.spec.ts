@@ -64,7 +64,7 @@ test('dar ekranda satır kaymaz, sığmayanlar menüde simge ve adıyla durur', 
 
   await expect(menu(page)).toBeHidden();
   await expect(toggle(page)).toHaveAttribute('aria-expanded', 'false');
-  await expect(toggle(page)).toHaveAttribute('aria-label', 'Diğer Araçlar');
+  await expect(toggle(page)).toHaveAttribute('aria-label', 'Menüyü Aç');
   await expect(toggle(page).locator('path')).toHaveCount(3);
   await toggle(page).click();
   await expect(menu(page)).toBeVisible();
@@ -92,7 +92,7 @@ test('menüdeki araç çalışır ve menü kapanır; durumlar menüde de görün
   await expect(menu(page).locator('#tool-singlePage')).toHaveAttribute('aria-pressed', 'false');
   await (await revealTool(page, 'singlePage')).click();
   await expect(menu(page)).toBeHidden();
-  await expect(toggle(page)).toHaveAttribute('aria-label', 'Diğer Araçlar');
+  await expect(toggle(page)).toHaveAttribute('aria-label', 'Menüyü Aç');
   await toggle(page).click();
   // The group's heading shows that one of its tools is on; opened again it starts closed.
   await expect(menu(page).locator('#group-view-button')).toHaveClass(/has-state/);
@@ -117,7 +117,7 @@ test('menü dışına dokununca ve Esc ile kapanır, açık kalmaz', async ({ pa
   await toggle(page).click();
   await toggle(page).click();
   await expect(menu(page)).toBeHidden();
-  await expect(toggle(page)).toHaveAttribute('aria-label', 'Diğer Araçlar');
+  await expect(toggle(page)).toHaveAttribute('aria-label', 'Menüyü Aç');
 });
 
 test('ekran genişleyince düğmeler sıraya döner, daralınca yine menüye geçer', async ({ page }) => {
