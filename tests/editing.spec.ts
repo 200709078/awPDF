@@ -4,6 +4,7 @@ import { makeFormPdf, readForm } from './helpers/make-form-pdf.mjs';
 import { makePdf } from './helpers/make-pdf.mjs';
 import { makePng, pngSize } from './helpers/make-image.mjs';
 import { makeDocx } from './helpers/make-docx.mjs';
+import { useTool } from './helpers/toolbar';
 
 interface Saved { name: string; bytes: number[] }
 
@@ -89,7 +90,7 @@ test.describe('form doldurma', () => {
     await openPdf(page, await makeFormPdf(), 'form.pdf');
     await fillForm(page);
     await expect(page.locator('.tab.is-modified')).toHaveCount(1);
-    await page.locator('#tool-saveAs').click();
+    await useTool(page, 'saveAs');
     const saved = await lastSave(page);
     expect(saved.name).toBe('form (doldurulmuş).pdf');
     expect(await readForm(Buffer.from(saved.bytes))).toEqual({ ad: 'Ayşe Işık', not: 'İki satır\nnot', onay: true, sinif: '10-B' });
@@ -174,7 +175,7 @@ test.describe('sayfaları düzenleme', () => {
   test('sayfa seçilir, silinir, döndürülür, taşınır; kaydedilen yeni belge açılır', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 4, text }));
     await expect(status(page)).toHaveText('1 / 4');
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(editor(page)).toBeVisible();
     await expect(cards(page)).toHaveCount(4);
     await expect(action(page, 'save')).toBeDisabled();
@@ -204,7 +205,7 @@ test.describe('sayfaları düzenleme', () => {
 
   test('başka PDF eklenir, seçilenler ayrı dosyaya yazılır, düzenleyici açık kalır', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 2, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await page.locator('#pageEditorInput').setInputFiles({ name: 'ek.pdf', mimeType: 'application/pdf', buffer: makePdf({ pages: 2, text: index => `E${index + 1}` }) });
     await expect(cards(page)).toHaveCount(4);
     expect(await origins(page)).toEqual(['s. 1', 's. 2', 'ek.pdf · s. 1', 'ek.pdf · s. 2']);
@@ -222,7 +223,7 @@ test.describe('sayfaları düzenleme', () => {
 
   test('parolalı ek dosya parolası sorularak eklenir; parolalı belgede not görünür', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 1, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(page.locator('#pageEditorNote')).toBeHidden();
     await page.locator('#pageEditorInput').setInputFiles({ name: 'gizli.pdf', mimeType: 'application/pdf', buffer: makePdf({ pages: 1, text: () => 'G1', password: 'p' }) });
     await expect(page.locator('#passwordDialog')).toBeVisible();
@@ -236,17 +237,17 @@ test.describe('sayfaları düzenleme', () => {
     await page.locator('#passwordInput').fill('x');
     await page.keyboard.press('Enter');
     await expect(status(page)).toHaveText('1 / 2');
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(page.locator('#pageEditorNote')).toContainText('parola korunur');
   });
 
   test('değişiklik varken çıkmak sorulur; değişiklik yoksa sorulmaz', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 3 }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await page.locator('#pageEditorClose').click();
     await expect(editor(page)).toBeHidden();
 
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await cards(page).first().click();
     await action(page, 'rotateLeft').click();
     await page.locator('#pageEditorClose').click();
@@ -262,7 +263,7 @@ test.describe('sayfaları düzenleme', () => {
 
   test('fareyle sürüklenen sayfa bırakıldığı yere geçer, seçimi değişmez', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 4, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(cards(page)).toHaveCount(4);
     const from = (await cards(page).nth(0).boundingBox())!;
     const to = (await cards(page).nth(2).boundingBox())!;
@@ -278,7 +279,7 @@ test.describe('sayfaları düzenleme', () => {
 
   test('seçili sayfaların hepsi birlikte sürüklenir', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 5, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await cards(page).nth(3).click();
     await cards(page).nth(4).click();
     const from = (await cards(page).nth(4).boundingBox())!;
@@ -294,7 +295,7 @@ test.describe('sayfaları düzenleme', () => {
     await page.setViewportSize({ width: 360, height: 640 });
     await openPdf(page, makePdf({ pages: 3 }));
     await page.locator('#toolbarMenuButton').click();
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     const box = (await editor(page).boundingBox())!;
     expect(box.width).toBe(360);
     expect(box.height).toBe(640);
@@ -391,7 +392,7 @@ test.describe('görsel ↔ PDF', () => {
 
   test('düzenleyicide var olan PDF\'e görsel eklenir', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 2, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await page.locator('#pageEditorInput').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: tall() });
     await expect(cards(page)).toHaveCount(3);
     expect(await page.locator('#pageEditorGrid .page-card__origin').allTextContents()).toEqual(['s. 1', 's. 2', 'foto.png · s. 1']);
@@ -401,14 +402,14 @@ test.describe('görsel ↔ PDF', () => {
 
   test('bu sayfa PNG olarak, birkaç sayfa JPG olarak ZIP içinde kaydedilir', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 3, text }));
-    await page.locator('#tool-saveImages').click();
+    await useTool(page, 'saveImages');
     await expect(page.locator('#imageExportCurrent')).toHaveText('Bu sayfa (1)');
     await page.locator('#imageExportDialog').getByRole('button', { name: 'Kaydet' }).click();
     const png = await lastSave(page);
     expect(png.name).toBe('deneme - sayfa 1.png');
     expect(pngSize(png.bytes)).toEqual({ width: 1275, height: 1650 });
 
-    await page.locator('#tool-saveImages').click();
+    await useTool(page, 'saveImages');
     // It opens on "this page" again, whatever was chosen last time.
     await expect(page.locator('#imageExportDialog input[name="imageExport"][value="current"]')).toBeChecked();
     await page.locator('#imageExportInput').fill('2-3');
@@ -426,7 +427,7 @@ test.describe('görsel ↔ PDF', () => {
 
   test('çizilen bölge yüksek çözünürlüklü görsel olur ve kaydedilir; Esc bölge almayı bırakır', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 2, text }));
-    await page.locator('#tool-captureRegion').click();
+    await useTool(page, 'captureRegion');
     await expect(page.locator('.region-overlay')).toBeVisible();
     await expect(page.locator('#regionHint')).toBeVisible();
     await expect(page.locator('#tool-captureRegion')).toHaveAttribute('aria-pressed', 'true');
@@ -458,8 +459,8 @@ test.describe('görsel ↔ PDF', () => {
   test('sayfa dışına çizilen bölge uyarı verir', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await openPdf(page, makePdf({ pages: 1, text }));
-    await page.locator('#tool-fitPage').click();
-    await page.locator('#tool-captureRegion').click();
+    await useTool(page, 'fitPage');
+    await useTool(page, 'captureRegion');
     const area = (await page.locator('.region-overlay').boundingBox())!;
     await page.mouse.move(area.x + 10, area.y + area.height - 60);
     await page.mouse.down();
@@ -505,7 +506,7 @@ test.describe('Word → PDF', () => {
 
   test('araç çubuğundaki düğme Word belgesi sorar; bırakılan Word belgesi de dönüştürülür', async ({ page }) => {
     const chooser = page.waitForEvent('filechooser');
-    await page.locator('#tool-wordToPdf').click();
+    await useTool(page, 'wordToPdf');
     expect((await chooser).isMultiple()).toBe(false);
     await page.evaluate(bytes => {
       const transfer = new DataTransfer();
@@ -518,7 +519,7 @@ test.describe('Word → PDF', () => {
 
   test('düzenleyicide var olan PDF\'e Word belgesi eklenir', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 1, text }));
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(page.locator('#pageEditor-add')).toContainText('Dosya Ekle');
     await page.locator('#pageEditorInput').setInputFiles({ name: 'ek.docx', mimeType: DOCX_TYPE, buffer: await makeDocx() });
     await expect(cards(page)).toHaveCount(3);
@@ -668,7 +669,7 @@ test.describe('işaretlerin yolları', () => {
   test('Sayfaları Düzenle işaretleri yeni belgeye taşır', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 3, text }));
     await drawRed(page);
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await expect(page.locator('#pageEditorGrid .page-card')).toHaveCount(3);
     await page.locator('#pageEditorGrid .page-card').nth(1).click();
     await page.locator('#pageEditor-delete').click();
@@ -719,7 +720,7 @@ test.describe('işaretlerin yolları', () => {
     await page.evaluate(() => { window.print = () => {}; });
     await openPdf(page, makePdf({ pages: 1 }));
     await drawRed(page);
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await page.locator('#printRangeDialog').getByRole('button', { name: 'Yazdır' }).click();
     const image = page.locator('#printContainer .print-page img');
     await expect(image).toHaveCount(1);
@@ -934,8 +935,8 @@ test.describe('işaretleme (dokunmatik)', () => {
 
   test('tek sayfa görünümünde parmakla çizmek sayfayı çevirmez, çizer', async ({ page }) => {
     await openPdf(page, makePdf());
-    await page.locator('#tool-fitPage').click();
-    await page.locator('#tool-singlePage').click();
+    await useTool(page, 'fitPage');
+    await useTool(page, 'singlePage');
     await page.locator('#tool-annotate').click();
     await page.waitForTimeout(300);
     const client = await page.context().newCDPSession(page);
@@ -952,8 +953,7 @@ test.describe('işaretleme (dokunmatik)', () => {
 test.describe('PDF küçültme', () => {
   /** A tool's button, from the menu (☰) when the row is full. */
   async function runTool(page: Page, id: string) {
-    if (await page.locator(`#toolbarMenu #tool-${id}`).count()) await page.locator('#toolbarMenuButton').click();
-    await page.locator(`#tool-${id}`).click();
+    await useTool(page, id);
   }
 
   /** A two-page PDF with text, a large photo-like JPEG and a PNG, written by pdf-lib. */
@@ -1047,8 +1047,7 @@ test.describe('PDF küçültme', () => {
 
 test.describe('parola', () => {
   async function runTool(page: Page, id: string) {
-    if (await page.locator(`#toolbarMenu #tool-${id}`).count()) await page.locator('#toolbarMenuButton').click();
-    await page.locator(`#tool-${id}`).click();
+    await useTool(page, id);
   }
   const dialog = (page: Page) => page.locator('#protectDialog');
 
@@ -1115,8 +1114,7 @@ test.describe('parola', () => {
 
 test.describe('PDF → Word', () => {
   async function runTool(page: Page, id: string) {
-    if (await page.locator(`#toolbarMenu #tool-${id}`).count()) await page.locator('#toolbarMenuButton').click();
-    await page.locator(`#tool-${id}`).click();
+    await useTool(page, id);
   }
 
   /** Page 1: a bold centred title, a paragraph, a power and a picture; page 2: two columns. */
@@ -1219,8 +1217,7 @@ test.describe('ilk ekrandan PDF → Word', () => {
 
 test.describe('yazı tanıma (OCR)', () => {
   async function runTool(page: Page, id: string) {
-    if (await page.locator(`#toolbarMenu #tool-${id}`).count()) await page.locator('#toolbarMenuButton').click();
-    await page.locator(`#tool-${id}`).click();
+    await useTool(page, id);
   }
 
   /** A "scan": Turkish text drawn on a picture, the picture alone on an A4 page. */

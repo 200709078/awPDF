@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makePdf } from './helpers/make-pdf.mjs';
+import { useTool } from './helpers/toolbar';
 
 const MEGABYTE = 1024 * 1024;
 
@@ -79,7 +80,7 @@ test('yakınlaştırma düğmeleri ve kısayolları sayfayı büyütür', async 
   await expect(firstPage.locator('.textLayer')).toContainText('awPDF');
   const width = async () => (await firstPage.boundingBox())!.width;
   const fitted = await width();
-  await page.locator('#tool-zoomOut').click();
+  await useTool(page, 'zoomOut');
   await expect.poll(width).toBeLessThan(fitted);
   await page.keyboard.press('Control+0');
   // pdf.js rounds the fitted scale: a pixel either way.
@@ -95,7 +96,7 @@ test('iki sayfa görünümünde sayfalar yan yana gelir, düğmeler satır satı
   await expect(status).toHaveText('1 / 5');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 
-  await toggle.click();
+  await useTool(page, 'twoPages');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   // The pointer is still over the button: the pressed look must survive hover.
   await expect(toggle).toHaveCSS('background-color', 'rgb(37, 99, 235)');
@@ -118,7 +119,7 @@ test('iki sayfa görünümünde sayfalar yan yana gelir, düğmeler satır satı
   await previous.click();
   await expect(status).toHaveText('1-2 / 5');
 
-  await toggle.click();
+  await useTool(page, 'twoPages');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(status).toHaveText(/^[12] \/ 5$/);
 });
@@ -126,7 +127,7 @@ test('iki sayfa görünümünde sayfalar yan yana gelir, düğmeler satır satı
 test('çift sayılı belgede son satırda sonraki sayfa düğmesi pasif olur', async ({ page }) => {
   await openPdf(page, makePdf({ pages: 4 }));
   await expect(page.locator('#pageStatus')).toHaveText('1 / 4');
-  await page.locator('#tool-twoPages').click();
+  await useTool(page, 'twoPages');
   await page.locator('#tool-nextPage').click();
   await expect(page.locator('#pageStatus')).toHaveText('3-4 / 4');
   await expect(page.locator('#tool-nextPage')).toBeDisabled();
@@ -135,7 +136,7 @@ test('çift sayılı belgede son satırda sonraki sayfa düğmesi pasif olur', a
 test('iki sayfa görünümünde iki sayfa ekrana sığar, yeni belgede de korunur', async ({ page }) => {
   await openPdf(page, makePdf());
   await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
-  await page.locator('#tool-twoPages').click();
+  await useTool(page, 'twoPages');
   await expect.poll(() => page.locator('#viewerContainer').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 
   await openPdf(page, makePdf({ pages: 2 }), 'ikinci.pdf');
@@ -155,7 +156,7 @@ test('yüksekliğe sığdırınca sayfa tümüyle görünür, pencere değişinc
       && drawing.height > space.height * 0.95;
   };
   expect(await fitsHeight()).toBe(false);
-  await page.locator('#tool-fitHeight').click();
+  await useTool(page, 'fitHeight');
   await expect.poll(fitsHeight).toBe(true);
   await page.setViewportSize({ width: 1440, height: 600 });
   await expect.poll(fitsHeight).toBe(true);
@@ -170,7 +171,7 @@ test('pencere daralınca sayfa genişliğe sığar, seçilen yakınlaştırma ko
   await expect.poll(width).toBeLessThan(500);
 
   await page.locator('#toolbarMenuButton').click();
-  await page.locator('#tool-zoomIn').click();
+  await useTool(page, 'zoomIn');
   await expect.poll(width).toBeGreaterThan(500);
   const zoomed = await width();
   await page.setViewportSize({ width: 420, height: 800 });
@@ -318,7 +319,7 @@ test('iki sayfa görünümünde satırın iki küçük resmi de işaretlenir', a
   await openPdf(page, makePdf({ pages: 4 }));
   await expect(page.locator('#pageStatus')).toHaveText('1 / 4');
   await page.locator('#tool-sidePanel').click();
-  await page.locator('#tool-twoPages').click();
+  await useTool(page, 'twoPages');
   await page.locator('.thumbnail[data-page="4"]').click();
   await expect(page.locator('#pageStatus')).toHaveText('3-4 / 4');
   await expect(page.locator('.thumbnail.is-current')).toHaveCount(2);

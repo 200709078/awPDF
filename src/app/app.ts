@@ -8,7 +8,7 @@ import { pdfFileFromBlob, type PdfFile } from '../core/pdf-file'
 import { deviceStore, RecentFiles, type RecentFile } from '../core/recent-files'
 import { SignatureStore } from '../core/signatures'
 import { currentPlatform, DOCX_TYPE, SameFileError } from '../platform/platform'
-import { TOOLS } from '../tools'
+import { TOOL_GROUPS, TOOLS } from '../tools'
 import type { ToolContext } from '../tools/tool'
 import { askCompressLevel, askProtection, askImagePageSize, askPassword, askPrintPages, askUnsavedChanges, confirmCompressed, confirmExternalLink, confirmLargeFile, showToast, startWork } from '../ui/messages'
 import { OutlineList } from '../ui/outline'
@@ -40,6 +40,8 @@ import { OcrCancelled, OcrNotStarted, OcrUnsupported, recognizePdf, type OcrResu
 const APP_TITLE = 'awPDF | mADEMatik'
 /** After the picker closes, a file it gives arrives within this; a later one was not picked for Word. */
 const PICK_LAPSE_MS = 3000
+/** A recent file that cannot be opened again (the user's wording, 2026-12-13). */
+export const RECENT_FILE_GONE = 'Dosyanın yeri bulunamadı, listeden kaldırıldı.'
 
 /** The composition root: connects the platform, the document view and the tools. */
 export function startApp(): void {
@@ -475,17 +477,19 @@ export function startApp(): void {
     }
   }
 
+  /**
+   * A file that cannot be reached leaves the list: one moved or deleted, and one whose place was
+   * never kept (Android's "open with" lends a file for that visit only). A picker was opened for
+   * the latter until 2026-12-13, but the user rarely knows where such a file is either.
+   */
   async function openRecent({ fingerprint, source }: RecentFile): Promise<void> {
-    const file = source ? await platform.reopen?.(source).catch(() => null) : undefined
-    if (file) await open(file)
-    else if (file === null) {
-      recent.remove(fingerprint)
-      showToast('Bu dosya artık açılamıyor.')
-    } else {
-      // Kept the page all the same: choosing the file brings the reader back to it.
-      showToast('Dosyanın yeri bilinmiyor, lütfen yeniden seçin.')
-      platform.pickFile()
+    const file = source ? await platform.reopen?.(source).catch(() => null) : null
+    if (file) {
+      await open(file)
+      return
     }
+    recent.remove(fingerprint)
+    showToast(RECENT_FILE_GONE)
   }
 
   tabs.onChange(() => {
@@ -540,7 +544,7 @@ export function startApp(): void {
   })
   if (!platform.singleDocument) mountTabBar(document.querySelector('#tabBar')!, tabs)
   if (platform.screenKeyboard) connectScreenKeyboard(platform.screenKeyboard)
-  const toolbarMenu = mountToolbar(document.querySelector('#toolbar')!, TOOLS, context)
+  const toolbarMenu = mountToolbar(document.querySelector('#toolbar')!, TOOLS, context, TOOL_GROUPS)
   new ThumbnailList(document.querySelector('#thumbnailList')!, view, sidePanel, page => {
     view.goTo(page)
     sidePanel.closeIfOverlay()

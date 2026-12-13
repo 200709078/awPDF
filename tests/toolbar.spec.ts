@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { makePdf } from './helpers/make-pdf.mjs';
+import { revealTool, useTool } from './helpers/toolbar';
 
 const PHONE = { width: 360, height: 640 };
 // A class board's screen: every tool fits on the row there.
@@ -31,15 +32,21 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/');
 });
 
-test('geniş ekranda bütün düğmeler sırada; menüde yalnız Hakkında', async ({ page }) => {
+test('geniş ekranda bütün düğmeler ve gruplar sırada; menüde yalnız Hakkında', async ({ page }) => {
   await page.setViewportSize(WIDE);
   await openPdf(page);
   // ☰ hep görünür: Hakkında her zaman menünün sonunda (kullanıcı kararı, 2026-11-10).
   await expect(toggle(page)).toBeVisible();
   await expect(menu(page).locator(':scope > button')).toHaveCount(1);
   await expect(menu(page).locator('#tool-about')).toHaveCount(1);
-  // 30 araç ve ☰ düğmesi.
-  await expect(toolbar(page).locator(':scope > .toolbar__button:visible')).toHaveCount(31);
+  // 9 tek araç ve ☰; dört grup (2026-12-13, awCELL'deki gibi).
+  await expect(toolbar(page).locator(':scope > .toolbar__button:visible')).toHaveCount(10);
+  await expect(toolbar(page).locator(':scope > .toolbar__group:visible')).toHaveCount(4);
+  const row = await toolbar(page).locator(':scope > :visible').evaluateAll(items => items.map(item => item.id));
+  expect(row).toEqual([
+    'tool-open', 'tool-sidePanel', 'tool-previousPage', 'tool-nextPage', 'tool-fullscreen', 'tool-search', 'tool-annotate',
+    'tool-recent', 'group-zoom', 'group-view', 'group-convert', 'group-document', 'tool-closeTab', 'pageStatus', 'toolbarMenuButton',
+  ]);
   await expect(page.locator('.toolbar__label:visible')).toHaveCount(0);
   await expectOneLine(page);
 });
@@ -65,6 +72,11 @@ test('dar ekranda satır kaymaz, sığmayanlar menüde simge ve adıyla durur', 
   // Open, the button is a cross that closes the menu.
   await expect(toggle(page)).toHaveAttribute('aria-label', 'Menüyü Kapat');
   await expect(toggle(page).locator('path')).toHaveCount(2);
+  // A group in the menu is a heading with its name that opens its tools in place.
+  const zoomGroup = menu(page).locator('#group-zoom-button');
+  await expect(zoomGroup).toContainText('Yakınlaştırma');
+  await zoomGroup.click();
+  await expect(menu(page)).toBeVisible();
   const zoomIn = menu(page).locator('#tool-zoomIn');
   await expect(zoomIn.locator('svg')).toBeVisible();
   await expect(zoomIn).toContainText('Yakınlaştır');
@@ -77,12 +89,15 @@ test('dar ekranda satır kaymaz, sığmayanlar menüde simge ve adıyla durur', 
 test('menüdeki araç çalışır ve menü kapanır; durumlar menüde de görünür', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await openPdf(page);
-  await toggle(page).click();
   await expect(menu(page).locator('#tool-singlePage')).toHaveAttribute('aria-pressed', 'false');
-  await menu(page).locator('#tool-singlePage').click();
+  await (await revealTool(page, 'singlePage')).click();
   await expect(menu(page)).toBeHidden();
   await expect(toggle(page)).toHaveAttribute('aria-label', 'Diğer Araçlar');
   await toggle(page).click();
+  // The group's heading shows that one of its tools is on; opened again it starts closed.
+  await expect(menu(page).locator('#group-view-button')).toHaveClass(/has-state/);
+  await expect(menu(page).locator('#group-view-panel')).toBeHidden();
+  await menu(page).locator('#group-view-button').click();
   await expect(menu(page).locator('#tool-singlePage')).toHaveAttribute('aria-pressed', 'true');
   await expect(menu(page).locator('#tool-twoPages')).toBeEnabled();
 });
@@ -113,15 +128,14 @@ test('ekran genişleyince düğmeler sıraya döner, daralınca yine menüye ge�
   await expect(menu(page).locator('#tool-print')).toHaveCount(1);
   await page.setViewportSize(WIDE);
   await expect(menu(page).locator(':scope > button')).toHaveCount(1);
-  await expect(page.locator('#toolbar > #tool-print')).toBeVisible();
+  await expect(page.locator('#toolbar > #group-document')).toBeVisible();
   await expectOneLine(page);
 });
 
 test('sayfa bilgisi uzayınca satır yine taşmaz', async ({ page }) => {
   await page.setViewportSize({ width: 372, height: 640 });
   await openPdf(page);
-  await toggle(page).click();
-  await menu(page).locator('#tool-twoPages').click();
+  await useTool(page, 'twoPages');
   await expect(page.locator('#pageStatus')).toHaveText('1-2 / 3');
   await expectOneLine(page);
 });
@@ -130,6 +144,79 @@ test('PDF açılmadan önce de satır taşmaz', async ({ page }) => {
   await page.setViewportSize(PHONE);
   await expectOneLine(page);
   await expect(toggle(page)).toBeVisible();
+});
+
+test.describe('gruplar', () => {
+  test('grup düğmesi altında açılır; seçilen araç çalışır, pencere kapanır, düğme son aracı gösterir', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await openPdf(page);
+    const button = page.locator('#group-view-button');
+    const panel = page.locator('#group-view-panel');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    await button.click();
+    await expect(panel).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    // Under its button, on screen, with each tool's name.
+    const box = (await panel.boundingBox())!;
+    const under = (await button.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(under.y + under.height);
+    expect(box.x + box.width).toBeLessThanOrEqual(WIDE.width);
+    await expect(panel.locator('#tool-twoPages')).toContainText('İki Sayfa Görünümü');
+    const icon = await panel.locator('#tool-twoPages svg').innerHTML();
+    await panel.locator('#tool-twoPages').click();
+    await expect(panel).toBeHidden();
+    await expect(page.locator('#pageStatus')).toHaveText('1-2 / 3');
+    await expect(button.locator('svg:not(.toolbar__caret)')).toHaveJSProperty('innerHTML', icon);
+    await expect(button).toHaveClass(/has-state/);
+  });
+
+  test('aynı anda tek grup açık; dışarıya dokununca ve Esc ile kapanır', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await openPdf(page);
+    await page.locator('#group-zoom-button').click();
+    await expect(page.locator('#group-zoom-panel')).toBeVisible();
+    await page.locator('#group-document-button').click();
+    await expect(page.locator('#group-zoom-panel')).toBeHidden();
+    await expect(page.locator('#group-document-panel')).toBeVisible();
+    await page.locator('#viewerContainer').click({ position: { x: 20, y: 400 } });
+    await expect(page.locator('#group-document-panel')).toBeHidden();
+    await page.locator('#group-convert-button').click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#group-convert-panel')).toBeHidden();
+    await expect(page.locator('#group-convert-button')).toBeFocused();
+    // The same button closes it as well.
+    await page.locator('#group-zoom-button').click();
+    await page.locator('#group-zoom-button').click();
+    await expect(page.locator('#group-zoom-panel')).toBeHidden();
+  });
+
+  test('belge yokken işi kalmayan grup kapalı, dönüştürme açık', async ({ page }) => {
+    await page.setViewportSize(WIDE);
+    await expect(page.locator('#group-zoom-button')).toBeDisabled();
+    await expect(page.locator('#group-view-button')).toBeEnabled();
+    await expect(page.locator('#group-convert-button')).toBeEnabled();
+    await page.locator('#group-convert-button').click();
+    await expect(page.locator('#tool-wordToPdf')).toBeEnabled();
+    await expect(page.locator('#tool-pdfToWord')).toBeDisabled();
+  });
+
+  test('menüdeki gruplar yerinde açılır, aynı anda bir tanesi', async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await openPdf(page);
+    await toggle(page).click();
+    await menu(page).locator('#group-zoom-button').click();
+    await expect(menu(page).locator('#group-zoom-panel')).toBeVisible();
+    await menu(page).locator('#group-document-button').click();
+    await expect(menu(page).locator('#group-zoom-panel')).toBeHidden();
+    await expect(menu(page).locator('#group-document-panel')).toBeVisible();
+    // The tools sit below their heading, inside the menu.
+    const heading = (await menu(page).locator('#group-document-button').boundingBox())!;
+    const print = (await menu(page).locator('#tool-print').boundingBox())!;
+    expect(print.y).toBeGreaterThan(heading.y);
+    await menu(page).locator('#tool-print').click();
+    await expect(menu(page)).toBeHidden();
+  });
 });
 
 test.describe('belgedeki bağlantılar üstteki düğmelerin dokunuşunu almaz', () => {
@@ -169,6 +256,7 @@ test.describe('belgedeki bağlantılar üstteki düğmelerin dokunuşunu almaz',
     await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
     await expect(page.locator('.linkAnnotation')).toHaveCount(35);
     await toggle(page).click();
+    await menu(page).locator('#group-zoom-button').click();
     const points = await hitsOverLinks(page, '#toolbarMenu button');
     expect(points.length).toBeGreaterThan(3);
     expect(points.every(point => point.hit)).toBe(true);

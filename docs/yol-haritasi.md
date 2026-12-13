@@ -352,7 +352,7 @@ Görsellerden PDF için kısa bir ad bulamadı.
 - Ekran okuyucu için düğmelere açık ad ("PDF'i Word'e dönüştür" gibi); "→" "sağa ok" diye okunur.
 - İsteğe bağlı: araç çubuğundaki adlar da aynı kalıba ("Word'e Dönüştür" → "PDF → Word" gibi).
 
-## Araç çubuğunda Tam Ekran ve Belgeyi Kapat'ın yeri (2026-11-09, kullanıcı isteği; sonraki sürüm)
+## Araç çubuğunda Tam Ekran ve Belgeyi Kapat'ın yeri (2026-11-09, kullanıcı isteği; 2026-12-13'te gruplamayla uygulandı)
 
 - **Tam Ekran** düğmesi **Ara**'nın hemen önüne gelsin (şimdi Sunum'dan sonra, sırada 17.).
 - **Belgeyi Kapat** en sona gelsin (şimdi Paylaş'tan sonra; arkasında Küçült, Parola, PDF → Word, Yazı Tanıma,
@@ -439,7 +439,7 @@ Gerçek parmak dokunuşuyla (adb) ve kullanıcının telefonundaki dosyalarla de
 - **Masaüstü yazdırma:** sistem yazdırma penceresi otomatik testle denenemiyor; elle bakılmalı.
 - **Eski tabletler:** en eski WebView'da açılış ve bellek kullanımı.
 
-## Ortak araç çubuğu stili (2026-11-10, kullanıcı isteği; awCELL, awPDF, drAW, drAW2D, drAW3D; kodlanmadı)
+## Ortak araç çubuğu stili (2026-11-10, kullanıcı isteği; awCELL, awPDF, drAW, drAW2D, drAW3D; awPDF'te 2026-12-13'te uygulandı)
 
 Kullanıcı: "Bu menü sistemini awPDF ve drAW kardeşlerde de uygulayabileceğimiz bir şey olmalı. Aynı stile çekebilmek
 için." awCELL'de araç çubuğu 39 düğmeden 13 düğmeye indirilirken kararlaştırıldı.
@@ -533,4 +533,31 @@ masaüstü düzeltmesi: Vazgeç'ten hemen sonra ✕ yeniden sorar (awDOC'taki d�
 imzalı AAB ve sürüm notu `~/Belgeler/Play/awPDF/0.0.11/` (aynı günün önceki sürümünün yerine yüklenir; tarayıcı aracı yoktu,
 yüklemeyi kullanıcı yapar). Site SQL'i: `~/Masaüstü/madematik_projelerim_2026-11-18.sql` (awDOC proje sayfası dahil,
 yerelde iki kez denendi). Web sürümü bu küçük masaüstü düzeltmesi için yeniden yüklenmedi.
+
+## Araç çubuğu grupları ve son dosyalar (2026-12-13, kullanıcı isteği; 0.0.12)
+
+Kullanıcı: "menüyü awCELL'deki gruplama gibi yapsak güzel olacak. Bu gruplamaya göre de tam ekran ve belgeyi kapatın yerini
+sen ayarlarsın. son dosyalar değişikliği ile birlikte kodla ve her yerde değiştirelim sürümleri."
+
+**Araç çubuğu (yapıldı):** Ortak araç çubuğu stiline göre dört grup: **Yakınlaştırma ▾** (Uzaklaştır, Yakınlaştır, Genişliğe /
+Yüksekliğe / Sayfaya Sığdır), **Görünüm ▾** (Tek Sayfa, İki Sayfa, Döndür, Sunum Modu, Koyu Tema), **Dönüştür ▾** (Word'e
+Dönüştür, Word'den PDF, Görsellerden PDF, Görsel Olarak Kaydet, Bölgeyi Görsel Al, Metni Tanı), **Belge ▾** (Farklı Kaydet,
+Yazdır, Paylaş, Sayfaları Düzenle, PDF'i Küçült, Parola Koy). Satır: PDF Aç, Sayfa Paneli, Önceki / Sonraki Sayfa, **Tam Ekran**,
+Metinde Ara, İşaretle, Son Dosyalar, dört grup, **Belgeyi Kapat**, sayfa bilgisi, ☰. Tam Ekran gruba girmedi: tahtada sık
+kullanılıyor ve 2026-11-09'da Ara'nın önüne istenmişti. Belgeyi Kapat satırın sonunda; dar ekranda menüye ilk o geçer (sekmenin
+✕'i ve Android geri düğmesi de kapatır). Grup penceresi düğmenin altında açılır, aynı anda tek pencere; seçim, dışarıya dokunma,
+Esc ve geri düğmesi kapatır. Grup düğmesi son kullanılan aracın simgesini gösterir, içindeki bir araç açıksa (iki sayfa, koyu
+tema, bölge alma) yanında mavi nokta çıkar; işi kalmayan grup kapalıdır. ☰ menüsünde gruplar başlık olur, yerinde açılır.
+Kural 6'dan küçük bir sapma: grup içinde bütün araçlar simge ve adla duruyor (dokunmatikte ad okunur; yakınlaştırma simgeleri
+yalnız simge de olabilirdi). Dokunmatikte dokunulan düğmenin gri kalması da düzeldi (yalnız fareyle üstüne gelince gri olur).
+
+**Son dosyalar (yapıldı):** Yeniden açılamayan kayıt (yeri hiç kaydedilmemiş ya da dosya taşınmış/silinmiş) "Dosyanın yeri
+bulunamadı, listeden kaldırıldı." uyarısıyla listeden kalkar; dosya seçici açılmaz. Neden (telefonda bakıldı, 2026-12-12):
+Android'de Chrome'un indirme bildiriminden ya da WhatsApp gibi uygulamalardan "Birlikte aç" ile gelen dosyaya o ziyaretlik izin
+verilir, yeri kaydedilemez; dosya yöneticisinden ve "PDF Aç"tan açılanların yeri kalıcıdır. Önerilen ama yapılmayan: listedeki
+her dosyanın yanında ✕ (kullanıcı isterse).
+
+Denendi: bütün testler (yeni: gruplar, menüde gruplar, geri düğmesi, son dosyalar iki durum), Electron denetimi, telefonda
+(Xiaomi, Android 13, "awPDF Deneme"): dik ekranda menüde gruplar, yatayda satırda gruplar, grup penceresi, geri düğmesi, silinen
+dosyanın listeden kalkması.
 

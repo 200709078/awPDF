@@ -67,3 +67,14 @@ export interface Tool {
   readonly inMenu?: boolean
   run(context: ToolContext): void
 }
+
+/** Tools that share one toolbar button and ▾; see `tools/index.ts` `TOOL_GROUPS`. */
+export interface ToolGroup {
+  /** The group's element IDs are `group-<id>` and `group-<id>-button`. */
+  readonly id: string
+  readonly label: string
+  /** Shown until a tool of the group is used; then that tool's icon (the last one used). */
+  readonly icon: string
+  /** Tool IDs, in the order they are listed. */
+  readonly tools: readonly string[]
+}

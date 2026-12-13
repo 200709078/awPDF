@@ -70,6 +70,12 @@ awPDF ücretsiz ve açık kaynaklıdır (MIT lisansı). Öneri ve sorunlar için
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.12
+
+<!-- not-0.0.12 -->
+Araç çubuğu sadeleşti: araçlar Yakınlaştırma, Görünüm, Dönüştür ve Belge gruplarında toplandı; Tam Ekran ve Belgeyi Kapat kolay bulunur yerde. Son dosyalar listesinde yeri bulunamayan dosya artık uyarıyla listeden kaldırılır.
+<!-- /not-0.0.12 -->
+
 ### 0.0.11
 
 0.0.10 Play'e yüklenmeden yerine geçti (aynı yenilikler; ek düzeltme yalnız bilgisayar sürümünde).

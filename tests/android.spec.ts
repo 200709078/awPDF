@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { pretendAndroid } from './helpers/android-bridge';
 import { makePdf } from './helpers/make-pdf.mjs';
+import { useTool } from './helpers/toolbar';
 
 const send = (page: Page, event: string, data: unknown = {}) => page.evaluate(
   ([name, payload]) => (window as unknown as { sendNative(event: string, data: unknown): void }).sendNative(name as string, payload),
@@ -62,7 +63,7 @@ test('sistem çubukları araç çubuğunun rengini alır, koyu temada simgeleri 
     .androidCallOptions.filter(call => call.method === 'setSystemBars').at(-1)?.options);
   await expect.poll(lastBars).toEqual({ color: '#ffffff', dark: false });
   await page.locator('#toolbarMenuButton').click();
-  await page.locator('#tool-theme').click();
+  await useTool(page, 'theme');
   await expect.poll(lastBars).toEqual({ color: '#1f2937', dark: true });
 });
 
@@ -73,7 +74,7 @@ test.describe('geri düğmesi', () => {
     await send(page, 'fileOpened', { id: 1, name: 'gelen.pdf', size: pdf.length });
     await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
     await page.locator('#toolbarMenuButton').click();
-    await page.locator('#tool-presentation').click();
+    await useTool(page, 'presentation');
     await expect(page.locator('body')).toHaveClass(/is-presenting/);
     await send(page, 'backButton');
     await expect(page.locator('body')).not.toHaveClass(/is-presenting/);
@@ -96,6 +97,15 @@ test.describe('geri düğmesi', () => {
     await send(page, 'backButton');
     await expect(page.locator('#toolbarMenu')).toBeHidden();
     await expect(page.locator('#toolbarMenuButton')).toHaveAttribute('aria-label', 'Diğer Araçlar');
+
+    // A group open in the menu closes with it.
+    await page.locator('#toolbarMenuButton').click();
+    await page.locator('#group-view-button').click();
+    await expect(page.locator('#group-view-panel')).toBeVisible();
+    await send(page, 'backButton');
+    await expect(page.locator('#toolbarMenu')).toBeHidden();
+    await expect(page.locator('#group-view-panel')).toBeHidden();
+    await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
 
     await page.locator('#tool-sidePanel').click();
     await page.locator('#toolbarMenuButton').click();
@@ -149,7 +159,7 @@ test.describe('kaydetme ve düzenleme', () => {
     await send(page, 'fileOpened', { id: 1, name: 'gelen.pdf', size: pdf.length });
     await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
     await page.locator('#toolbarMenuButton').click();
-    await page.locator('#tool-saveAs').click();
+    await useTool(page, 'saveAs');
     await expect(page.locator('#toast')).toHaveText('Kaydedildi: gelen (kopya).pdf');
     const options = await callOptions(page);
     const pieces = options.filter(call => call.method === 'appendShareFile');
@@ -163,7 +173,7 @@ test.describe('kaydetme ve düzenleme', () => {
     await send(page, 'fileOpened', { id: 1, name: 'gelen.pdf', size: pdf.length });
     await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
     await page.locator('#toolbarMenuButton').click();
-    await page.locator('#tool-editPages').click();
+    await useTool(page, 'editPages');
     await page.locator('#pageEditorGrid .page-card').first().click();
     await page.locator('#pageEditor-delete').click();
     await send(page, 'backButton');
@@ -183,8 +193,7 @@ test.describe('kaydetme ve düzenleme', () => {
     const pdf = await start(page);
     await send(page, 'fileOpened', { id: 1, name: 'gelen.pdf', size: pdf.length });
     await expect(page.locator('#pageStatus')).toHaveText('1 / 3');
-    await page.locator('#toolbarMenuButton').or(page.locator('#tool-captureRegion')).first().click();
-    if (await page.locator('#toolbarMenu').isVisible()) await page.locator('#tool-captureRegion').click();
+    await useTool(page, 'captureRegion');
     const box = (await page.locator('.page[data-page-number="1"] .canvasWrapper').boundingBox())!;
     await page.mouse.move(box.x + 20, box.y + 20);
     await page.mouse.down();

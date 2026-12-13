@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { linkTop, makePdf } from './helpers/make-pdf.mjs';
+import { useTool } from './helpers/toolbar';
 
 async function openPdf(page: Page, buffer: Buffer, name = 'deneme.pdf') {
   await page.locator('#pdfInput').setInputFiles({ name, mimeType: 'application/pdf', buffer });
@@ -25,7 +26,7 @@ test.describe('görünüm', () => {
       return box.y >= room.y && box.y + box.height <= room.y + room.height + 1
         && box.width <= room.width && box.height > room.height * 0.9;
     };
-    await page.locator('#tool-fitPage').click();
+    await useTool(page, 'fitPage');
     await expect.poll(fits).toBe(true);
     await page.setViewportSize({ width: 1000, height: 600 });
     await expect.poll(fits).toBe(true);
@@ -39,7 +40,7 @@ test.describe('görünüm', () => {
     const canvas = page.locator('.thumbnail[data-page="1"] canvas');
     await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.height > element.width)).toBe(true);
 
-    await page.locator('#tool-rotate').click();
+    await useTool(page, 'rotate');
     await expect.poll(async () => { const box = await pageBox(page); return box.width > box.height; }).toBe(true);
     await expect.poll(() => canvas.evaluate((element: HTMLCanvasElement) => element.width > element.height)).toBe(true);
 
@@ -55,8 +56,8 @@ test.describe('görünüm', () => {
   test('tek sayfa görünümünde yalnız geçerli sayfa durur, düğmeler ve tekerlek sayfa çevirir', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 4 }));
     await expect(status(page)).toHaveText('1 / 4');
-    await page.locator('#tool-fitPage').click();
-    await page.locator('#tool-singlePage').click();
+    await useTool(page, 'fitPage');
+    await useTool(page, 'singlePage');
     await expect(page.locator('#tool-singlePage')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.page[data-page-number="2"]')).toBeHidden();
 
@@ -76,8 +77,8 @@ test.describe('görünüm', () => {
   test('tek sayfa seçimi yeni belgede korunur ve iki sayfayla birlikte çalışır', async ({ page }) => {
     await page.locator('#pdfInput').setInputFiles({ name: 'a.pdf', mimeType: 'application/pdf', buffer: makePdf({ pages: 6 }) });
     await expect(status(page)).toHaveText('1 / 6');
-    await page.locator('#tool-singlePage').click();
-    await page.locator('#tool-twoPages').click();
+    await useTool(page, 'singlePage');
+    await useTool(page, 'twoPages');
     await expect(status(page)).toHaveText('1-2 / 6');
     await expect(page.locator('.page[data-page-number="2"]')).toBeVisible();
     await expect(page.locator('.page[data-page-number="3"]')).toBeHidden();
@@ -86,7 +87,7 @@ test.describe('görünüm', () => {
     await expect(page.locator('.page[data-page-number="3"]')).toBeVisible();
     await expect(page.locator('.page[data-page-number="1"]')).toBeHidden();
 
-    await page.locator('#tool-twoPages').click();
+    await useTool(page, 'twoPages');
     await page.locator('#pdfInput').setInputFiles({ name: 'b.pdf', mimeType: 'application/pdf', buffer: makePdf({ pages: 5 }) });
     await expect(status(page)).toHaveText('1 / 5');
     await expect(page.locator('#tool-singlePage')).toHaveAttribute('aria-pressed', 'true');
@@ -109,7 +110,7 @@ test.describe('görünüm', () => {
     const background = () => page.locator('#toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
     expect(await background()).toBe('rgb(255, 255, 255)');
     const toggle = page.locator('#tool-theme');
-    await toggle.click();
+    await useTool(page, 'theme');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     expect(await background()).toBe('rgb(31, 41, 55)');
     await expect.poll(() => page.locator('.page[data-page-number="1"] canvas').evaluate((canvas: HTMLCanvasElement) =>
@@ -127,7 +128,7 @@ test.describe('görünüm', () => {
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await page.emulateMedia({ colorScheme: 'dark' });
-    await toggle.click();
+    await useTool(page, 'theme');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     const background = await page.locator('#toolbar').evaluate(element => getComputedStyle(element).backgroundColor);
     expect(background).toBe('rgb(255, 255, 255)');
@@ -141,7 +142,7 @@ test.describe('görünüm', () => {
     });
     await page.goto(test.info().project.use.baseURL!);
     const toggle = page.locator('#tool-theme');
-    await toggle.click();
+    await useTool(page, 'theme');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await context.close();
   });
@@ -259,7 +260,7 @@ test.describe('dokunma ve tekerlek', () => {
   test('iki parmakla büyütüp küçültür, sayfa sonra keskin çizilir', async ({ page }) => {
     await openPdf(page, makePdf());
     await expect(page.locator('.page[data-page-number="1"] .textLayer')).toContainText('awPDF');
-    await page.locator('#tool-zoomOut').click();
+    await useTool(page, 'zoomOut');
     const start = await pageBox(page);
 
     await pinch(page, 100, 300);
@@ -284,7 +285,7 @@ test.describe('dokunma ve tekerlek', () => {
   test('ctrl+tekerlek yakınlaştırır', async ({ page }) => {
     await openPdf(page, makePdf());
     await expect(page.locator('.page[data-page-number="1"] .textLayer')).toContainText('awPDF');
-    await page.locator('#tool-zoomOut').click();
+    await useTool(page, 'zoomOut');
     const before = (await pageBox(page)).width;
     await page.mouse.move(700, 400);
     await page.keyboard.down('Control');
@@ -296,8 +297,8 @@ test.describe('dokunma ve tekerlek', () => {
   test('tek sayfa görünümünde yana kaydırma sayfa çevirir', async ({ page }) => {
     await openPdf(page, makePdf());
     await expect(status(page)).toHaveText('1 / 3');
-    await page.locator('#tool-fitPage').click();
-    await page.locator('#tool-singlePage').click();
+    await useTool(page, 'fitPage');
+    await useTool(page, 'singlePage');
     await page.waitForTimeout(300);
     const client = await page.context().newCDPSession(page);
     const swipe = async (from: number, to: number) => {
@@ -315,7 +316,7 @@ test.describe('dokunma ve tekerlek', () => {
   test('sürekli görünümde sağa kaydırma tarayıcıda geri gitmez', async ({ page }) => {
     await openPdf(page, makePdf());
     await expect(status(page)).toHaveText('1 / 3');
-    await page.locator('#tool-fitPage').click();
+    await useTool(page, 'fitPage');
     await page.waitForTimeout(300);
     const client = await page.context().newCDPSession(page);
     await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 500, y: 400 }] });
@@ -473,8 +474,8 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 3 }));
     await expect(status(page)).toHaveText('1 / 3');
-    await page.locator('#tool-rotate').click();
-    await page.locator('#tool-print').click();
+    await useTool(page, 'rotate');
+    await useTool(page, 'print');
     await confirmPrint(page);
     await expect.poll(() => prints(page)).toBe(1);
     await expect(page.locator('#printDialog')).toBeHidden();
@@ -494,7 +495,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 3 }));
     await expect(status(page)).toHaveText('1 / 3');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await confirmPrint(page);
     await expect.poll(() => prints(page)).toBe(1);
     const pdf = await page.pdf({ preferCSSPageSize: true });
@@ -518,7 +519,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 60 }));
     await expect(status(page)).toHaveText('1 / 60');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await confirmPrint(page);
     const dialog = page.locator('#printDialog');
     await expect(dialog).toBeVisible();
@@ -533,7 +534,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 6, text: index => `Sayfa ${index + 1}` }));
     await expect(status(page)).toHaveText('1 / 6');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await expect(page.locator('#printRangeAll')).toHaveText('Tüm sayfalar (6)');
     // Typing chooses "these pages" by itself.
     await page.locator('#printRangeInput').fill('5-6, 2');
@@ -550,7 +551,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await page.locator('#goToPageInput').fill('3');
     await page.keyboard.press('Enter');
     await expect(status(page)).toHaveText('3 / 4');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await expect(page.locator('#printRangeCurrent')).toHaveText('Bu sayfa (3)');
     await page.locator('#printRangeCurrent').click();
     await confirmPrint(page);
@@ -562,7 +563,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 4 }));
     await expect(status(page)).toHaveText('1 / 4');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await page.locator('#printRangeInput').fill('3-9');
     await confirmPrint(page);
     await expect(page.locator('#printRangeError')).toHaveText('Sayfaları 1 ile 4 arasında yazın, örneğin 1-5, 8.');
@@ -578,7 +579,7 @@ test.describe('yazdırma ve paylaşma', () => {
     await stubPrint(page);
     await openPdf(page, makePdf({ pages: 2 }));
     await expect(status(page)).toHaveText('1 / 2');
-    await page.locator('#tool-print').click();
+    await useTool(page, 'print');
     await page.locator('#printRangeDialog').getByRole('button', { name: 'Vazgeç' }).click();
     await expect(page.locator('#printRangeDialog')).toBeHidden();
     await page.waitForTimeout(300);
@@ -657,16 +658,33 @@ test.describe('son dosyalar', () => {
     await expect(page).toHaveTitle(/^kayitli\.pdf/);
   });
 
-  test('yeri bilinmeyen dosya yeniden seçilir, sayfası kaybolmaz', async ({ page }) => {
+  test('yeri bilinmeyen dosya seçici açmadan listeden kalkar', async ({ page }) => {
+    // 2026-12-13: a file whose place was never kept (Android's "open with") is no longer asked for again.
     await page.locator('#pdfInput').setInputFiles({ name: 'deneme.pdf', mimeType: 'application/pdf', buffer: makePdf() });
     await expect(status(page)).toHaveText('1 / 3');
     await page.reload();
     await page.evaluate(() => { delete (window as { showOpenFilePicker?: unknown }).showOpenFilePicker; });
-    const chooser = page.waitForEvent('filechooser');
+    let chooserOpened = false;
+    page.on('filechooser', () => { chooserOpened = true; });
     await page.locator('#recentFiles .recent-file').click();
-    await expect(page.locator('#toast')).toHaveText('Dosyanın yeri bilinmiyor, lütfen yeniden seçin.');
-    await (await chooser).setFiles({ name: 'deneme.pdf', mimeType: 'application/pdf', buffer: makePdf() });
+    await expect(page.locator('#toast')).toHaveText('Dosyanın yeri bulunamadı, listeden kaldırıldı.');
+    await expect(page.locator('#recentFiles .recent-file')).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(chooserOpened).toBe(false);
+    await page.reload();
+    await expect(page.locator('#recentFiles .recent-file')).toHaveCount(0);
+  });
+
+  test('yeri bilinen ama artık açılamayan dosya da aynı uyarıyla listeden kalkar', async ({ page }) => {
+    await onDisk(page, makePdf());
+    await pick(page);
     await expect(status(page)).toHaveText('1 / 3');
+    await page.reload();
+    // The kept handle's file is gone (moved or deleted).
+    await page.evaluate(async () => { await (await navigator.storage.getDirectory()).removeEntry('kayitli.pdf'); });
+    await page.locator('#recentFiles .recent-file').click();
+    await expect(page.locator('#toast')).toHaveText('Dosyanın yeri bulunamadı, listeden kaldırıldı.');
+    await expect(page.locator('#recentFiles .recent-file')).toHaveCount(0);
   });
 
   test('araç çubuğundan açılır, liste temizlenebilir', async ({ page }) => {
@@ -802,7 +820,7 @@ test('görünümü döndürünce okunan sayfada kalınır', async ({ page }) => 
   await page.locator('#tool-nextPage').click();
   await expect(status(page)).toHaveText('3 / 6');
   for (let turn = 0; turn < 4; turn += 1) {
-    await page.locator('#tool-rotate').click();
+    await useTool(page, 'rotate');
     await page.waitForTimeout(200);
     await expect(status(page)).toHaveText('3 / 6');
   }
@@ -838,8 +856,8 @@ test.describe('sekmeler', () => {
     await page.locator('#tool-nextPage').click();
     await page.locator('#tool-nextPage').click();
     await expect(status(page)).toHaveText('3 / 4');
-    await page.locator('#tool-rotate').click();
-    await page.locator('#tool-zoomIn').click();
+    await useTool(page, 'rotate');
+    await useTool(page, 'zoomIn');
     const box = async () => {
       const { width, height } = (await page.locator('.page[data-page-number="3"]').boundingBox())!;
       return { width: Math.round(width), height: Math.round(height) };
@@ -918,8 +936,7 @@ test.describe('sekmeler', () => {
 test.describe('sunum modu', () => {
   const start = async (page: Page, pages = 3) => {
     await openPdf(page, makePdf({ pages }));
-    await page.locator('#toolbarMenuButton').or(page.locator('#tool-presentation')).first().waitFor();
-    await page.locator('#tool-presentation').click();
+    await useTool(page, 'presentation');
     await expect(page.locator('body')).toHaveClass(/is-presenting/);
   };
   const tapAt = async (page: Page, share: number) => {
@@ -962,8 +979,8 @@ test.describe('sunum modu', () => {
 
   test('tuşlarla ilerlenir; Esc çıkar, görünüm eski haline döner', async ({ page }) => {
     await openPdf(page, makePdf({ pages: 5 }));
-    await page.locator('#tool-twoPages').click();
-    await page.locator('#tool-zoomOut').click();
+    await useTool(page, 'twoPages');
+    await useTool(page, 'zoomOut');
     const width = async () => (await page.locator('.page[data-page-number="1"]').boundingBox())!.width;
     await page.waitForTimeout(200);
     const before = await width();
@@ -1006,7 +1023,7 @@ test.describe('sunum modu', () => {
     await openPdf(page, makePdf());
     await page.locator('#tool-sidePanel').click();
     await page.locator('#tool-search').click();
-    await page.locator('#tool-presentation').click();
+    await useTool(page, 'presentation');
     await expect(page.locator('#sidePanel')).toBeHidden();
     await expect(page.locator('#searchBar')).toBeHidden();
   });
