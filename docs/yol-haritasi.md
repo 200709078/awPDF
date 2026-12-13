@@ -561,3 +561,11 @@ Denendi: bütün testler (yeni: gruplar, menüde gruplar, geri düğmesi, son do
 (Xiaomi, Android 13, "awPDF Deneme"): dik ekranda menüde gruplar, yatayda satırda gruplar, grup penceresi, geri düğmesi, silinen
 dosyanın listeden kalkması.
 
+
+## Yayın 0.0.12 (2026-12-13, kullanıcı isteği)
+
+Kullanıcı: "her yerde değiştirelim sürümleri". İçinde araç çubuğu grupları ve son dosyalar değişikliği (yukarıda). GitHub sürümü
+v0.0.12 (apk, deb, AppImage, exe; AAB imzası 84:F7:8D:F0… denetlendi), madematik.com/awPDF canlıda (web de artık 0.0.12; 0.0.10'da
+kalmıştı). Play: AAB ve sürüm notu `~/Belgeler/Play/awPDF/0.0.12/`; Claude telefondaki Chrome'dan üretime yükledi (%100, hedeflenen
+bütün ülkeler, yalnız her zamanki mapping uyarısı) ve incelemeye gönderdi. DEB paketi kullanıcının isteğiyle
+`~/Masaüstü/DEBLER/awPDF_0.0.12_amd64.deb` (öteki uygulamalarınki değişikliklerden sonra eklenecek).
