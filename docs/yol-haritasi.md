@@ -575,3 +575,35 @@ awPDF) ☰ düğmesinin adı aynı: kapalıyken **"Menüyü Aç"**, açıkken **
 "Menüyü aç/kapat", drAW2D, drAW3D ve awPDF "Diğer Araçlar" diyordu). Araç çubuğu ve menü düğmelerinin üstüne gelince
 grileşmesi yalnız fareyle olur (`@media (hover: hover)`): dokunmatikte dokunulan düğme gri kalıyordu. drAW'da ☰ hâlâ
 "Diğer Araçlar" (kullanıcı drAW'ı bu eşitlemenin dışında tuttu).
+
+## Yorumlar ve yorum araçları, Adobe Reader'daki gibi (2026-12-24, kullanıcı isteği; yalnız not — kullanıcı: "kodlama yapma", "yol haritasına not et sadece")
+
+Kullanıcı: "awPDF'ye Adobe Reader'daki gibi yorum/yorum araçları ekleyebilir miyiz? Örnek pdf dosyası masaüstünde."
+Örnek: `~/Masaüstü/YORUMLU DENEME.pdf` (7 sayfa; 1. sayfada Adobe ile eklenmiş vurgu ×2, altı çizili, üstü çizili,
+dikdörtgen, çizgi, metin kutusu; altısının açılır notu var, yazar "Adem Varol").
+
+**Bugün (0.0.12):** var olan yorumlar çiziliyor, tıklayınca yazar, tarih ve not açılıyor (pdf.js'in açıklama katmanı;
+dosyayla denendi). Yeni yorum eklenemiyor, yorum listesi yok, var olan yorum düzenlenemiyor/silinemiyor.
+
+**pdf.js 6.5'te hazır olan:** fosforlu kalem, kalem, metin kutusu (İşaretle'de zaten var) ve bunlara yorum ekleme
+(`enableComment`, `commentManager`: işaretin yorum düğmesi, yorum penceresi, `Contents` + açılır not olarak kaydetme).
+`CommentManager` pdf.js'in tam görüntüleyicisinde, bizim kullandığımız bileşenlerde dışa açılmıyor
+(`types/web/comment_manager.d.ts`: `showDialog`, `addComment`, `updateComment`, `toggleCommentPopup`, `showSidebar`…);
+imzadaki gibi pencereyi ve listeyi biz yazarız, işi pdf.js yapar.
+
+**pdf.js'te olmayan (pdf-lib ile biz yazarız; standart PDF açıklaması olarak, Adobe'da da yorum görünür):** yapışkan
+not (Text açıklaması), altını/üstünü çiz (Underline/StrikeOut, seçilen metnin dörtgenleri), şekiller (dikdörtgen,
+elips, çizgi, ok; Square/Circle/Line), yorumlara yanıt (`IRT`).
+
+**Önerilen sıra (Claude):**
+1. **Yorumlar paneli:** yan panelde "Yorumlar" sekmesi; bütün yorumlar sayfa sırasıyla (yazar, tarih, metin), dokununca
+   o yere gidilir. Var olan yorumları okumak için de; en kolay ve en yararlı adım.
+2. **İşaretlere yorum:** fosforlu kalem, kalem ve metin kutusuna yorum yazma (pdf.js desteği, pencere bizim). Yazar adı
+   bir kez sorulur, cihazda saklanır.
+3. **Yapışkan not, altını/üstünü çizme:** İşaretle çubuğuna yeni düğmeler.
+4. **Şekiller ve yanıtlar:** dikdörtgen, elips, çizgi, ok; yanıt; yorumu düzenleme ve silme (başka programın eklediği
+   Square/Line gibi yorumlar pdf.js'te düzenlenemez, ancak kendi kodumuzla silinir).
+
+**Sınırlar:** kaydetme her zaman yeni dosya (asıl dosyanın üstüne yazılmaz). Adobe'daki "metni değiştir/ekle" (Caret)
+ve dosya ekleme ilk planda yok. Telefonda ve tahtada dokunmatik için büyük düğmeler gerekir; işin zor kısmı bu.
+Kullanıcı hangi adımları istediğini sonra söyleyecek.
