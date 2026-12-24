@@ -579,7 +579,7 @@ grileşmesi yalnız fareyle olur (`@media (hover: hover)`): dokunmatikte dokunul
 ## Yorumlar ve yorum araçları, Adobe Reader'daki gibi (2026-12-24, kullanıcı isteği; yalnız not — kullanıcı: "kodlama yapma", "yol haritasına not et sadece")
 
 Kullanıcı: "awPDF'ye Adobe Reader'daki gibi yorum/yorum araçları ekleyebilir miyiz? Örnek pdf dosyası masaüstünde."
-Örnek: `~/Masaüstü/YORUMLU DENEME.pdf` (7 sayfa; 1. sayfada Adobe ile eklenmiş vurgu ×2, altı çizili, üstü çizili,
+Örnek: `~/Belgeler/DENEME-DOSYALARI/awPDF/YORUMLU DENEME.pdf` (2026-12-24 masaüstünden taşındı; kişi adları içerir, hiçbir depoya girmez) (7 sayfa; 1. sayfada Adobe ile eklenmiş vurgu ×2, altı çizili, üstü çizili,
 dikdörtgen, çizgi, metin kutusu; altısının açılır notu var, yazar "Adem Varol").
 
 **Bugün (0.0.12):** var olan yorumlar çiziliyor, tıklayınca yazar, tarih ve not açılıyor (pdf.js'in açıklama katmanı;
