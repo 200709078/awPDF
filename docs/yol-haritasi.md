@@ -3,6 +3,25 @@
 Kullanıcının istekleri ve öneriler tarihiyle buraya yazılır; kullanıcı açıkça istemeden uygulanmaz.
 Kesinleşmiş kararlar `CLAUDE.md` dosyasındadır.
 
+## Yayın 0.0.13 (2026-12-29, kullanıcı: "awPDF 0.0.13'ü yayınla" / "bitince playde de yayınla" / "incelemeye de gönderebilirsin")
+
+Güvenlik düzeltmesi: 0.0.12 deb'inde `/opt/awPDF` herkesçe yazılabilirdi (bkz. "Debian paketi ve lintian"). 0.0.13
+deb'inde bütün izinler 0755/0644, paket 105 MB (165 MB'tı). GitHub sürümü v0.0.13 (dört paket); Projelerim SQL'i
+masaüstünde (`madematik_projelerim_indirmeler_2026-12-29_awPDF-0.0.13.sql`, 4 kayıt); USB'deki deb değişti; bu
+bilgisayarda 0.0.13 kurulu. Play üretimi 13 (0.0.13), %100, hedeflenen tüm ülkeler, incelemeye gönderildi (Claude,
+bilgisayardaki Chrome'un ayrı profilinden; not `docs/play/magaza.md`, AAB `~/Belgeler/Play/awPDF/0.0.13/`). Web
+(madematik.com/awPDF) güncellenmedi: değişiklik yalnız masaüstü paketinde, web'de Hakkında hâlâ 0.0.12 der.
+
+## Play Console önerileri (2026-12-29, 12 (0.0.12) sürüm kontrol panelinden; öneri, kodlanmadı)
+
+Kullanıcı sordu ("bu öneriler neler?"); yayını engellemiyorlar. Kullanıcı istemeden uygulanmaz.
+- **Kenardan kenara ekran (Android 15, SDK 35):** içerik durum ve gezinme çubuklarının altına uzanır; Play, ekleri
+  (insets) ele almayı ya da `EdgeToEdge.enable()` çağırmayı öneriyor.
+- **Kaldırılmış API:** `AwPdfNativePlugin.applySystemBars` `Window.setStatusBarColor` / `setNavigationBarColor`
+  kullanıyor; Android 15'te etkisiz. Kenardan kenara düzende çubukların arkasına araç çubuğu rengi çizilmeli.
+- **R8 (minify) kapalı:** açılırsa paket küçülür; Capacitor eklentileri için keep kuralları ve cihazda deneme gerekir.
+- **ANR:** 0.0.12'de bir kullanıcıda iki kez "Input dispatching timed out" (14 gün önce). İzlenecek.
+
 ## Debian paketi ve lintian (2026-12-28, kullanıcı isteği: drAW'daki düzeltmeler drAW2D, drAW3D, awPDF, awDOC ve awCELL'e de)
 
 drAW'da yapılanın aynısı (Pardus Yazılım Merkezi başvurusu hazırlığı; bkz. drAW `docs/yol-haritasi.md`).

@@ -70,6 +70,12 @@ awPDF ücretsiz ve açık kaynaklıdır (MIT lisansı). Öneri ve sorunlar için
 
 Play Console'da sürüm oluşturulurken `<tr-TR>` ile `</tr-TR>` arasına yazılır. En yenisi üstte.
 
+### 0.0.13
+
+<!-- not-0.0.13 -->
+Bilgisayar sürümü küçüldü; Linux (Pardus) kurulum paketi Debian kurallarına uyduruldu, uygulama dosyalarının izinleri düzeltildi. Telefonda görünen bir değişiklik yok.
+<!-- /not-0.0.13 -->
+
 ### 0.0.12
 
 <!-- not-0.0.12 -->
