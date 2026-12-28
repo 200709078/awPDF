@@ -3,6 +3,32 @@
 Kullanıcının istekleri ve öneriler tarihiyle buraya yazılır; kullanıcı açıkça istemeden uygulanmaz.
 Kesinleşmiş kararlar `CLAUDE.md` dosyasındadır.
 
+## Debian paketi ve lintian (2026-12-28, kullanıcı isteği: drAW'daki düzeltmeler drAW2D, drAW3D, awPDF, awDOC ve awCELL'e de)
+
+drAW'da yapılanın aynısı (Pardus Yazılım Merkezi başvurusu hazırlığı; bkz. drAW `docs/yol-haritasi.md`).
+- `lintian` (Debian trixie, Docker'da) resmî 0.0.12 deb'inde: E boş kısa açıklama, telif dosyası yok, libc6 bağımlılığı
+  yok, çalıştırılabilir `.so` dosyaları, soyulmamış `libvulkan.so.1`; ayrıca Electron'dan gelen `dir-or-file-in-opt` ve
+  `embedded-library`.
+- Düzeltmeler (`package.json` `build`): `deb.fpm` ile Türkçe kısa ve uzun açıklama (Play'de ve web'de yayında olduğu
+  yazılı); `build/linux/copyright` (DEP-5; MIT, Electron/Chromium lisanslarının yeri; iletişim Adem VAROL
+  <ademvarol@madematik.com>) → `/usr/share/doc/awpdf/copyright`; `deb.depends`'e `libc6`;
+  `scripts/after-pack-linux.cjs` (afterPack, yalnız Linux; drAW, drAW2D, drAW3D, awPDF, awDOC, awCELL'de aynı dosya):
+  uygulama klasöründen grup/herkes yazma iznini kaldırır, `.so` dosyalarını 0644 yapıp soyar; `files`'a
+  `!node_modules/@capacitor/**` (Capacitor yalnız Android'de, `dist/`'e zaten gömülü).
+- **awPDF'e özgü:** Electron ana süreci `node_modules`'tan hiçbir şey almadığı için `files`'a `!node_modules/**`
+  kondu. Daha önce pdf.js'in Node için isteğe bağlı bağımlılığı `@napi-rs/canvas` (Linux ve musl Skia kitaplıkları,
+  ~68 MB) ve `jszip` paketlenmemiş olarak giriyordu; bunlar gömülü kitaplık, eslint ayarı, musl kitaplığı hataları
+  veriyordu. deb 165 MB → 105 MB.
+- **Güvenlik (2026-12-28'de bulundu):** resmî 0.0.12 deb'inde `/opt/awPDF` altındaki dosyalar 0666, programlar 0777:
+  bilgisayardaki herkes awPDF'i değiştirebilir (ortak kullanılan tahtalarda açık). Neden: kilitli Electron 44.10.1'in
+  resmî zip'i izinleri böyle dağıtıyor (44.9.0, 44.10.2, 44.11.3 doğru). `after-pack-linux.cjs` artık uygulama
+  klasöründen grup/herkes yazma iznini kaldırır. Bu bilgisayardaki kurulum da (`/opt/awPDF`) böyle. Düzeltme yeni
+  sürümle gelir; kurulu tahtalarda yeni sürüm kurulunca düzelir.
+- Sonra: yalnız Electron'un iki hatası kalır (`/opt`'a kurulum, gömülü Chromium kitaplıkları). Kullanıcı kararı
+  (2026-12-28): olduğu gibi kalır; Pardus deposundaki ~32 Electron uygulaması da böyle. Paketlenmiş uygulama
+  denetlendi (açılış, temel işlevler).
+- Bir sonraki sürümle GitHub paketlerine girer.
+
 ## İlk sürüm (2026-11-02)
 
 Hazır olanlar: PDF açma (dosya seçici, sürükle-bırak, "Birlikte aç"), son dosyalar, kalınan sayfadan

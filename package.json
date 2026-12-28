@@ -47,9 +47,11 @@
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/**"
     ],
     "asar": true,
+    "afterPack": "scripts/after-pack-linux.cjs",
     "fileAssociations": [
       {
         "ext": "pdf",
@@ -76,7 +78,24 @@
       }
     },
     "deb": {
-      "packageCategory": "education"
+      "packageCategory": "education",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libc6"
+      ],
+      "fpm": [
+        "--description",
+        "PDF görüntüleme uygulaması\nawPDF, bilgisayarda, tablette, telefonda ve sınıftaki akıllı tahtada rahatça\nkullanılmak için tasarlanmış sade ve hızlı bir PDF okuyucudur. Büyük kitaplar\nbile hızlı açılır; yalnız ekrandaki sayfalar çizilir.\n\nTürkçe uyumlu arama, sayfa önizlemeleri ve içindekiler, sunum modu, koyu\ntema, parolalı PDF'ler. Araçlar: kalem, fosforlu kalem ve metin notu, imza,\nform doldurma, sayfaları düzenleme ve birleştirme, Word'den PDF ve PDF'ten\nWord, görsellerden PDF, PDF küçültme, parola koyma ve Türkçe yazı tanıma\n(OCR). Bütün araçlar bilgisayarda çalışır, belge hiçbir yere gönderilmez.\n\nReklam yoktur, hesap istemez, hiçbir veri toplamaz. Android sürümü Google\nPlay'de, web sürümü madematik.com/awPDF adresinde yayındadır.",
+        "build/linux/copyright=/usr/share/doc/awpdf/copyright"
+      ]
     },
     "win": {
       "target": "nsis",
