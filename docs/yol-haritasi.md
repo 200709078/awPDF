@@ -9,8 +9,8 @@ Güvenlik düzeltmesi: 0.0.12 deb'inde `/opt/awPDF` herkesçe yazılabilirdi (bk
 deb'inde bütün izinler 0755/0644, paket 105 MB (165 MB'tı). GitHub sürümü v0.0.13 (dört paket); Projelerim SQL'i
 masaüstünde (`madematik_projelerim_indirmeler_2026-12-29_awPDF-0.0.13.sql`, 4 kayıt); USB'deki deb değişti; bu
 bilgisayarda 0.0.13 kurulu. Play üretimi 13 (0.0.13), %100, hedeflenen tüm ülkeler, incelemeye gönderildi (Claude,
-bilgisayardaki Chrome'un ayrı profilinden; not `docs/play/magaza.md`, AAB `~/Belgeler/Play/awPDF/0.0.13/`). Web
-(madematik.com/awPDF) güncellenmedi: değişiklik yalnız masaüstü paketinde, web'de Hakkında hâlâ 0.0.12 der.
+bilgisayardaki Chrome'un ayrı profilinden; not `docs/play/magaza.md`, AAB `~/Belgeler/Play/awPDF/0.0.13/`). Web de
+yüklendi (kullanıcı "web'e de yükle awPDF'i"; madematik.com/awPDF 0.0.13).
 
 ## Play Console önerileri (2026-12-29, 12 (0.0.12) sürüm kontrol panelinden; öneri, kodlanmadı)
 
