@@ -4,7 +4,31 @@ Web, masaüstü ve Android için **PDF görüntüleme** uygulaması.
 
 **mADEMatik Solutions** — [madematik.com](https://madematik.com)
 
-> Web sürümü: [madematik.com/awPDF](https://madematik.com/awPDF/). Kurulum paketleri: [GitHub Releases](https://github.com/200709078/awPDF/releases/latest).
+## İndir
+
+Uygulamanın son sürümü (bağlantılar her zaman en yeni sürümü indirir):
+
+- **Linux DEB (Pardus, Debian, Ubuntu):** [awPDF-linux-amd64.deb](https://github.com/200709078/awPDF/releases/latest/download/awPDF-linux-amd64.deb)
+- **Linux AppImage:** [awPDF-linux-x86_64.AppImage](https://github.com/200709078/awPDF/releases/latest/download/awPDF-linux-x86_64.AppImage)
+- **Windows 10/11 (64-bit):** [awPDF-win-x64.exe](https://github.com/200709078/awPDF/releases/latest/download/awPDF-win-x64.exe)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.madematik.awpdf) ya da [awPDF-android.apk](https://github.com/200709078/awPDF/releases/latest/download/awPDF-android.apk)
+- **Web:** [madematik.com/awPDF](https://madematik.com/awPDF/) (kurulum gerektirmez)
+
+Bütün sürümler, sürüm notları ve SHA-256 değerleri: [Releases](https://github.com/200709078/awPDF/releases).
+
+## Pardus'ta kurulum ve kaldırma
+
+```bash
+sudo apt install ./awPDF-linux-amd64.deb   # kurar; bağımlılıkları depodan tamamlar
+sudo apt remove awpdf                      # kaldırır
+sudo apt purge awpdf                       # kaldırır, paket ayarlarıyla birlikte
+```
+
+Paketin adı ve komutu `awpdf`; uygulama menüde **Ofis** altında çıkar. Program `/opt/awPDF`
+klasörüne kurulur. Yeni sürüm, eskisinin üstüne aynı komutla kurulur.
+
+Ayarlar ve uygulamanın kendi kayıtları (son açılan dosyalar gibi) her kullanıcının `~/.config/awPDF`
+klasöründe tutulur; paketi kaldırmak bunları silmez. PDF dosyalarınız kaydettiğiniz yerde kalır.
 
 ## Özellikler
 
