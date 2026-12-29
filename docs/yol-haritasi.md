@@ -652,3 +652,19 @@ elips, çizgi, ok; Square/Circle/Line), yorumlara yanıt (`IRT`).
 **Sınırlar:** kaydetme her zaman yeni dosya (asıl dosyanın üstüne yazılmaz). Adobe'daki "metni değiştir/ekle" (Caret)
 ve dosya ekleme ilk planda yok. Telefonda ve tahtada dokunmatik için büyük düğmeler gerekir; işin zor kısmı bu.
 Kullanıcı hangi adımları istediğini sonra söyleyecek.
+
+## Pardus Yazılım Merkezi başvurusu (2026-12-29)
+
+Kullanıcı: "evet hazırla, sürümleri de çıkar. her yerde de yayınla. her birinin pardusa gönderme mesajlarını da hazırla
+göreyim. benden onay almadan pardusa gönderme." drAW'ın başvurusu 2026-12-29'da webden gönderildi (ayrıntılar drAW'ın
+yol haritasında); bu uygulamanınki hazır, **kullanıcı onayı olmadan gönderilmez.**
+
+- README: indirme bağlantıları (Google Play, web dahil) ve "Pardus'ta kurulum ve kaldırma" bölümü eklendi.
+- Paket: awPDF 0.0.13 zaten bu düzeltmeleri içeriyordu, yeni sürüm gerekmedi. GitHub deb'inde izinler 0755/0644, Türkçe açıklama, telif dosyası var; lintian'da yalnız
+  `dir-or-file-in-opt` ve `embedded-library` kaldı (kullanıcı kararıyla kalıyor).
+- Kaldırma denemesi (bu bilgisayarda): `apt remove awpdf` ve `apt purge awpdf` programı, komutu ve menü kaydını siler;
+  `~/.config/awPDF` yerinde kalır; son sürüm temiz kuruldu, yazılabilir dosya yok, `.desktop` geçerli.
+- Öneri formu (apps.pardus.org.tr/suggestapp, webden): Uygulama Adı awPDF; Web Sitesi madematik.com; Adınız Adem VAROL;
+  E-Posta ademvarol@madematik.com (telefon formda yok, yazılmaz). "Neden" taslağı (431 karakter, sınır 500;
+  drAW'ın onaylanan metniyle aynı kalıpta, kullanıcıya gösterilecek):
+  "awPDF, ücretsiz ve açık kaynaklı (MIT) bir PDF görüntüleme uygulamasıdır; sekmeler, metin arama, form doldurma, kalemle işaretleme, imza, sayfaları düzenleme ve birleştirme, PDF'ten Word'e dönüştürme ve Türkçe yazı tanıma (OCR) gibi özellikler sunar. Reklam ve veri toplama yoktur. Android sürümü Google Play'de, web sürümü madematik.com/awPDF adresinde yayınlanmıştır. Kaynak kodu ve deb paketi: https://github.com/200709078/awPDF"
